@@ -151,10 +151,15 @@ Flow: `NOT_STARTED -> QUEUED -> AI_TRANSLATING -> AI_DONE / IN_REVIEW -> APPROVE
 | `esm-fto-cli translations engine` | Subscription lane, queue, running job, last 7 days |
 
 Sessions come before the options (`--lang` and `--type` take several values).
-Rules: always `preview` (or `start --dry-run`) and show the user the totals
-before `start` on more than one session; `--force` replaces a translator's
-reviewed work, `--urgent` may spend the OpenAI API key, `publish` is public:
-ask first for each. Tests only on `q99` (`q99.c99.s99`, test curriculum).
+Rules: always `preview` (or `start --dry-run`) and show the user the totals,
+every skip reason and every effect (yellow lines: what a queued translation
+changes in existing work) before `start` on more than one session. Without
+`--force` nothing reviewed, published or in review is replaced: those are
+skipped, and a reviewed subtitle SRT stays in Drive (the draft only in WIP).
+`--force` replaces a translator's reviewed work (subtitles: the SRT in Drive,
+previous version in its Drive history; documents: a new copy; Thinkific: the
+lesson is rewritten), `--urgent` may spend the OpenAI API key, `publish` is
+public: ask first for each. Tests only on `q99` (`q99.c99.s99`, test curriculum).
 
 ### Jobs (translation, voice-over, Alugha confirmation)
 Every job has `progress` (0-100) and `currentStep`. An upload to Alugha starts

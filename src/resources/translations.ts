@@ -79,15 +79,32 @@ type Batch = {
 type Label = { session: string; type: ResourceType; language: string };
 type StartResult = {
   batch: { id: string; urgent: boolean };
-  queued: (Label & { id: string })[];
+  /** What the batch does and keeps, in one line (FTO 2026-12-09+). */
+  summary?: string;
+  /** effect: what it changes in existing work (SRT replaced or kept...), null = nothing. */
+  queued: (Label & { id: string; effect?: string | null })[];
   skipped: (Label & { reason: string })[];
   missing: { scope: string; type: ResourceType; reason: string }[];
 };
 
 type Preview = {
-  items: (Label & { title: string | null; status: Status; queue: boolean; reason: string | null })[];
+  summary?: string;
+  items: (Label & {
+    title: string | null;
+    status: Status;
+    queue: boolean;
+    reason: string | null;
+    effect?: string | null;
+  })[];
   missing: StartResult["missing"];
   totals: { queue: number; skip: number; missing: number };
+};
+
+/** Every queued translation that changes existing work, said before anything runs. */
+const printEffects = (items: (Label & { effect?: string | null })[]) => {
+  for (const i of items) {
+    if (i.effect) log.warn(`${i.session} ${typeLabel(i.type)} ${i.language}: ${i.effect}`);
+  }
 };
 
 type Discovery = {
@@ -185,9 +202,11 @@ const printPreview = (preview: Preview) => {
     })),
   );
   for (const m of preview.missing) log.warn(`${m.scope} ${typeLabel(m.type)}: ${m.reason}`);
+  printEffects(preview.items.filter((i) => i.queue));
   log.info(
     `\n${pc.bold(String(preview.totals.queue))} to translate, ${preview.totals.skip} skipped, ${preview.totals.missing} missing`,
   );
+  if (preview.summary) log.info(pc.dim(preview.summary));
 };
 
 const POLL_MS = 15_000;
@@ -328,9 +347,11 @@ translationsResource
       if (globalFlags.json && !opts.wait) return output(result);
       for (const s of result.skipped) log.info(pc.dim(`skip ${s.session} ${typeLabel(s.type)} ${s.language}: ${s.reason}`));
       for (const m of result.missing) log.warn(`${m.scope} ${typeLabel(m.type)}: ${m.reason}`);
+      printEffects(result.queued);
       log.success(
         `Batch ${result.batch.id}: ${result.queued.length} queued, ${result.skipped.length} skipped, ${result.missing.length} missing`,
       );
+      if (result.summary) log.info(pc.dim(result.summary));
       if (!opts.wait || !result.queued.length) {
         if (result.queued.length) log.info(pc.dim(`Follow it: esm-fto-cli translations wait ${result.batch.id}`));
         return;
