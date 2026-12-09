@@ -5,7 +5,7 @@ export type TargetLanguage = {
   language: string;
   alughaCode: string;
   name: string;
-  status: "PENDING" | "TRANSLATING" | "TRANSLATED" | "VOICE_OVER_GENERATING" | "COMPLETED";
+  status: "PENDING" | "TRANSLATING" | "TRANSLATED" | "VOICE_OVER_GENERATING" | "VOICE_OVER_GENERATED" | "COMPLETED";
   deadline: string | null;
   translatedSrtPath: string | null;
   autoTranslationPath: string | null;

@@ -41,7 +41,9 @@ Other names need `--url` once. `ESM_FTO_PROFILE`, `ESM_FTO_API_KEY` and
 - **Language**: ISO code `fr`, Alugha code `fra`, or name `french`.
 - **Translation status flow** per language:
   `PENDING` -> `TRANSLATING` (AI/raw translation saved) -> `TRANSLATED` (human review saved)
-  -> `VOICE_OVER_GENERATING` -> `COMPLETED` (published on Alugha).
+  -> `VOICE_OVER_GENERATING` -> `VOICE_OVER_GENERATED` (voice-over generated in Drive, not on Alugha yet)
+  -> `COMPLETED` (on Alugha). A voice track in Drive alone is never `COMPLETED`: it needs the Alugha voice-over date
+  (`esm-fto-cli tools run sync_alugha_dates ref=<video>` fills it for uploads made outside FTO).
 - **Video status**: `TRANSCRIBING` (hidden from translators) / `TRANSCRIBED` (ready).
 - **SRT convention**: Drive and Alugha files have display line breaks; `subtitles put` adds them unless `--no-line-breaks`.
 

@@ -48,7 +48,7 @@ videosResource
   .option("--class <n>", "Class number")
   .option("--status <status>", "TRANSCRIBING | TRANSCRIBED")
   .option("--lang <code>", "Only videos translated into this language (fr, de, ...)")
-  .option("--lang-status <status>", "With --lang: PENDING | TRANSLATING | TRANSLATED | VOICE_OVER_GENERATING | COMPLETED")
+  .option("--lang-status <status>", "With --lang: PENDING | TRANSLATING | TRANSLATED | VOICE_OVER_GENERATING | VOICE_OVER_GENERATED | COMPLETED")
   .option("--archived <mode>", "false (default) | true | all", "false")
   .option("--limit <n>", "Max results", "100")
   .addHelpText(

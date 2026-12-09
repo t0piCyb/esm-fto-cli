@@ -5,7 +5,7 @@ import { log } from "../lib/logger.js";
 import { output } from "../lib/output.js";
 import { targetLanguageRow, type TargetLanguage, type Video } from "../lib/types.js";
 
-const STATUSES = ["PENDING", "TRANSLATING", "TRANSLATED", "VOICE_OVER_GENERATING", "COMPLETED"];
+const STATUSES = ["PENDING", "TRANSLATING", "TRANSLATED", "VOICE_OVER_GENERATING", "VOICE_OVER_GENERATED", "COMPLETED"];
 
 export const langResource = new Command("lang").description(
   "A video in one target language: status, deadline, validation, add/remove",
@@ -35,7 +35,7 @@ langResource
   .argument("<status>", STATUSES.join(" | "))
   .addHelpText(
     "after",
-    "\nFlow: PENDING -> TRANSLATING (auto translation saved) -> TRANSLATED (human review saved)\n      -> VOICE_OVER_GENERATING -> COMPLETED (published on Alugha)\n\nExample:\n  esm-fto-cli lang status q1.c2.s3 fr TRANSLATED",
+    "\nFlow: PENDING -> TRANSLATING (auto translation saved) -> TRANSLATED (human review saved)\n      -> VOICE_OVER_GENERATING -> VOICE_OVER_GENERATED (voice-over in Drive, not on Alugha)\n      -> COMPLETED (on Alugha)\n\nExample:\n  esm-fto-cli lang status q1.c2.s3 fr TRANSLATED",
   )
   .action(async (video: string, lang: string, status: string) => {
     try {
