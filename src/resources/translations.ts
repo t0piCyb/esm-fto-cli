@@ -470,7 +470,7 @@ translationsResource
     ) => {
       try {
         if (ids.length === 0 && !opts.session && !opts.lang) {
-          throw new CliError("Pass translation ids, or --session and/or --lang");
+          throw new CliError(2, "Pass translation ids, or --session and/or --lang");
         }
         const result = await run<ApproveManyResult>("approve_translations", {
           ids: ids.length > 0 ? ids : undefined,

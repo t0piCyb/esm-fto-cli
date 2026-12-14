@@ -3,7 +3,7 @@ import { client, seg } from "./client.js";
 import { CliError } from "./errors.js";
 import { log } from "./logger.js";
 
-export type JobType = "TRANSLATION" | "VOICE_OVER" | "TRANSCRIPTION" | "ALUGHA_UPLOAD";
+export type JobType = "TRANSLATION" | "VOICE_OVER" | "TRANSCRIPTION" | "ALUGHA_UPLOAD" | "SUBTITLE_PROOFREAD";
 
 export type Job = {
   id: string;
@@ -37,6 +37,7 @@ const TYPE_LABELS: Record<JobType, string> = {
   VOICE_OVER: "voice-over",
   TRANSCRIPTION: "transcription",
   ALUGHA_UPLOAD: "alugha",
+  SUBTITLE_PROOFREAD: "proofreading",
 };
 
 export async function getJob(id: string): Promise<Job> {

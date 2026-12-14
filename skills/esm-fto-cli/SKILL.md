@@ -116,6 +116,33 @@ Other names need `--url` once. `ESM_FTO_PROFILE`, `ESM_FTO_API_KEY` and
 | `esm-fto-cli voice reduck <video> <lang> --gain DB` | Remix voice over original audio with a new gain |
 | `esm-fto-cli alugha upload <video> <lang> [--mode subtitles\|audio\|complete] [-f file.srt] [--wait]` | Publish on Alugha (`-f`: direct SRT, staff/admin); `--wait` blocks until Alugha confirms the subtitles / voice-over are added |
 
+### AI proofreading of reviewed subtitles, one or many at once
+AI rereads subtitles a person corrected and proposes corrections (typos,
+grammar, missing words, glossary). It changes nothing: a person accepts, edits
+or refuses each one, then `apply` saves them to Drive in one go. Saving is not
+approving. States: `queued -> reading -> to_decide -> to_apply -> done`
+(`failed`: the AI was not available, start again later).
+
+Every command takes translation ids, or `--session q1|q1.c2|q1.c2.s3` and/or
+`--lang fr`. `--dry-run` lists without changing anything. The ones left out
+are listed with the reason, the others still go through.
+
+| Command | Description |
+|---|---|
+| `esm-fto-cli proofread start [ids...] [--session S] [--lang L] [--approved] [--dry-run] [--wait]` | Put in line the subtitles reviewed and not approved yet (`--approved`: the approved and published ones too). Read two at a time, with nobody watching |
+| `esm-fto-cli proofread list [...] [--state to_decide]` / `wait [...]` | State and counts; without a scope, every one still open |
+| `esm-fto-cli proofread report [...] [-o report.md]` | The reports as Markdown |
+| `esm-fto-cli proofread corrections [...] [--all] [-o decisions.json]` | Corrections to decide, with their ids; `-o` writes the file `decide` reads |
+| `esm-fto-cli proofread accept\|refuse [...] [--category spelling] [--correction ID...] [--dry-run]` | Same decision for every correction not decided yet (never over a decision already made) |
+| `esm-fto-cli proofread edit <correction> "<text>"` | Accept one with another text |
+| `esm-fto-cli proofread decide -f decisions.json [--dry-run]` | One decision per correction, from the file |
+| `esm-fto-cli proofread reset [...]` | Undo decisions not saved yet |
+| `esm-fto-cli proofread apply [...] [--dry-run]` | Save to Drive the ones all decided |
+| `esm-fto-cli proofread cancel [...]` | Stop the ones in line or being read |
+
+**The decision belongs to a person.** Show the corrections first; run `accept`,
+`refuse`, `edit` or `decide` only with what they told you, never on your own.
+
 ### Translation engine (Codex, every course resource, staff)
 The engine translates subtitles and course documents (student and
 supplemental handouts, teacher notes, Facilitator Guides, slides, homework,
@@ -242,6 +269,14 @@ esm-fto-cli translations approve-many --session q1.c2 --lang fr --translator mar
 
 # Who approved what for whom this month
 esm-fto-cli translations approvals --on-behalf --since 2026-11-01
+
+# Proofread all the reviewed French of a class with AI, decide, save
+esm-fto-cli proofread start --session q1.c2 --lang fr --dry-run
+esm-fto-cli proofread start --session q1.c2 --lang fr --wait
+esm-fto-cli proofread corrections --session q1.c2 --lang fr -o decisions.json
+#   (a person sets each "decision": accepted, rejected, or edited + "text")
+esm-fto-cli proofread decide -f decisions.json
+esm-fto-cli proofread apply --session q1.c2 --lang fr
 
 # Voice-over and publish, until Alugha confirms both are added
 esm-fto-cli voice generate q1.c2.s3 de --wait --upload  # -> COMPLETED

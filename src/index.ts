@@ -15,6 +15,7 @@ import {
 import { jobsResource } from "./resources/jobs.js";
 import { langResource } from "./resources/lang.js";
 import { alughaResource, translateCommand, voiceResource } from "./resources/pipeline.js";
+import { proofreadResource } from "./resources/proofread.js";
 import { srtResource } from "./resources/srt.js";
 import { subtitlesResource } from "./resources/subtitles.js";
 import { driveResource, syncResource } from "./resources/sync.js";
@@ -84,6 +85,7 @@ program.addCommand(languagesResource);
 program.addCommand(promptsResource);
 program.addCommand(usersResource);
 program.addCommand(translationsResource);
+program.addCommand(proofreadResource);
 program.addCommand(toolsResource);
 program.addCommand(apiCommand);
 program.addCommand(selfUpdateCommand);
