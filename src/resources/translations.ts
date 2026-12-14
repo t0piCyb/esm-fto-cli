@@ -451,12 +451,14 @@ translationsResource
   .argument("<id>", "Translation id (from overview, reviews, batch or approvals)")
   .option("--translator <user>", "Staff: credit this translator (e-mail, id or exact name); default you")
   .option("--note <text>", "Comment kept in the approval history (\"sent by e-mail on 12/11\")")
-  .action(async (id: string, opts: { translator?: string; note?: string }) => {
+  .option("--new-version", "Subtitles already approved or published and corrected since: approve the corrected version")
+  .action(async (id: string, opts: { translator?: string; note?: string; newVersion?: boolean }) => {
     try {
       const result = await run<ApprovalResult>("approve_translation", {
         id,
         translator: opts.translator,
         note: opts.note,
+        newVersion: opts.newVersion,
       });
       if (globalFlags.json) return output(result);
       const forWhom = result.onBehalf && result.translator ? ` for ${result.translator.name}` : "";

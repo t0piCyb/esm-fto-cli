@@ -93,7 +93,7 @@ Other names need `--url` once. `ESM_FTO_PROFILE`, `ESM_FTO_API_KEY` and
 | `esm-fto-cli lang get <video> <lang>` | Status, deadline, validations, SRT path |
 | `esm-fto-cli lang status <video> <lang> <STATUS>` | Set translation status (assigned translators, staff, admin) |
 | `esm-fto-cli lang deadline <video> <lang> <YYYY-MM-DD\|none>` | Deadline (staff/admin) |
-| `esm-fto-cli lang validate <video> <lang> [--translator E] [--note T]` | Approve the subtitles (alias `approve`): your own review, or staff FOR the translator who did it (sent by e-mail, done in Drive) |
+| `esm-fto-cli lang validate <video> <lang> [--translator E] [--note T] [--new-version]` | Approve the subtitles (alias `approve`): your own review, or staff FOR the translator who did it (sent by e-mail, done in Drive). `--new-version`: already approved or published and corrected since |
 | `esm-fto-cli lang unvalidate <video> <lang> [--note T]` | Withdraw the approval (alias `revoke`): back to review, history kept |
 | `esm-fto-cli lang add <video> <lang> [--deadline D]` | Add a target language (staff/admin) |
 | `esm-fto-cli lang remove <video> <lang> --yes` | Remove a target language (staff/admin) |
@@ -165,7 +165,7 @@ Flow: `NOT_STARTED -> QUEUED -> AI_TRANSLATING -> AI_DONE / IN_REVIEW -> APPROVE
 | `esm-fto-cli translations start <sessions...> --lang fr es [--type T...] [--urgent] [--refilm] [--force] [--deadline D] [--label L] [--dry-run] [--wait]` | Queue the batch; `--wait` follows it until translated (exit 1 if one failed) |
 | `esm-fto-cli translations batch <id>` / `wait <id>` | A batch's translations, queue positions / wait for it |
 | `esm-fto-cli translations reviews [--all] [--lang fr]` | Drafts waiting for review, with their link |
-| `esm-fto-cli translations approve <id> [--translator E] [--note T]` | APPROVED (+ translation memory). Translators approve their own review; staff approve from any status, `--translator` credits who did it (work sent by e-mail, done in Drive; default: you) |
+| `esm-fto-cli translations approve <id> [--translator E] [--note T] [--new-version]` | APPROVED (+ translation memory). Translators approve their own review; staff approve from any status, `--translator` credits who did it (work sent by e-mail, done in Drive; default: you) |
 | `esm-fto-cli translations revoke <id> [--note T]` | Withdraw an approval: back to review, history kept (staff, or the translator credited) |
 | `esm-fto-cli translations approve-many [ids...] [--session q1.c2] [--lang fr] [--type T] [--translator E] [--note T] [--dry-run]` | Staff: say at once who did several translations, without opening them: waiting for approval = approved for them, already approved or published = credited to them. The ids, or in a session/language the AI drafts, translations in review and approved ones nobody is credited for. `--dry-run` first |
 | `esm-fto-cli translations credit <id> --translator E [--note T]` | Staff: name who did an approved or published translation (found in Drive, approved before credits) |

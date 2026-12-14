@@ -82,11 +82,12 @@ langResource
   .argument("<lang>", "Language code")
   .option("--translator <user>", "Staff: credit this translator (e-mail, id or exact name); default you")
   .option("--note <text>", "Comment kept in the approval history")
-  .action(async (video: string, lang: string, opts: { translator?: string; note?: string }) => {
+  .option("--new-version", "Subtitles already approved or published and corrected since: approve the corrected version")
+  .action(async (video: string, lang: string, opts: { translator?: string; note?: string; newVersion?: boolean }) => {
     try {
       const result = await client.post<{ translator: Person; onBehalf: boolean; validatedBy: string }>(
         `${langPath(video, lang)}/validation`,
-        { translator: opts.translator, note: opts.note },
+        { translator: opts.translator, note: opts.note, newVersion: opts.newVersion },
       );
       log.success(
         result.onBehalf
