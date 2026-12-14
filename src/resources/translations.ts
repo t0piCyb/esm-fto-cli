@@ -120,6 +120,17 @@ type Discovery = {
 
 type EngineStatus = {
   lane: { state: string; quotaResetAt: string | null; lastError: string | null };
+  /** Absent on an app deployed before it existed; null = not known yet */
+  usage?: {
+    readAt: string;
+    refreshing: boolean;
+    windows: {
+      limit: string | null;
+      usedPercent: number;
+      windowMinutes: number | null;
+      resetsAt: string | null;
+    }[];
+  } | null;
   queue: { queued: number; translating: number; failed: number };
   running: {
     session: string;
@@ -139,6 +150,22 @@ type EngineStatus = {
 };
 
 const run = <T>(tool: string, input: Record<string, unknown> = {}) => client.post<T>(`/tools/${seg(tool)}`, input);
+
+/** `5h 42% (resets ...), 7d 18% (resets ...), read ...` */
+export const usageLine = (usage: EngineStatus["usage"]) => {
+  if (!usage?.windows.length) return "unknown";
+  const windows = usage.windows.map(({ limit, usedPercent, windowMinutes, resetsAt }) => {
+    const period =
+      windowMinutes === null
+        ? ""
+        : windowMinutes >= 1440
+          ? `${Math.round(windowMinutes / 1440)}d`
+          : `${Math.round(windowMinutes / 60)}h`;
+    const name = [limit, period].filter(Boolean).join(" ");
+    return `${name} ${Math.round(usedPercent)}%${resetsAt ? ` (resets ${resetsAt})` : ""}`.trim();
+  });
+  return `${windows.join(", ")}, read ${usage.readAt}${usage.refreshing ? " (updating, run again in a minute)" : ""}`;
+};
 
 /** `student-handout`, `handouts`... -> STUDENT_HANDOUT; `all` -> every type. */
 export const parseTypes = (values: string[] | undefined): ResourceType[] => {
@@ -745,7 +772,7 @@ translationsResource
 
 translationsResource
   .command("engine")
-  .description("Engine state: Codex subscription, queue, running job, last 7 days")
+  .description("Engine state: Codex subscription and its usage (% of each limit), queue, running job, last 7 days")
   .action(async () => {
     try {
       const status = await run<EngineStatus>("engine_status");
@@ -753,6 +780,7 @@ translationsResource
       const { lane, queue, running, last7Days: week } = status;
       output({
         subscription: lane.state + (lane.quotaResetAt ? ` until ${lane.quotaResetAt}` : ""),
+        usage: usageLine(status.usage),
         lastError: lane.lastError ?? "",
         queued: queue.queued,
         translating: queue.translating,

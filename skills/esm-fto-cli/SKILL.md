@@ -175,7 +175,7 @@ Flow: `NOT_STARTED -> QUEUED -> AI_TRANSLATING -> AI_DONE / IN_REVIEW -> APPROVE
 | `esm-fto-cli translations cancel <id>` / `cancel --batch <id>` | Stop a queued or translating translation (or what is left of a batch): the engine stops within seconds, delivers nothing; back to its status before the queue |
 | `esm-fto-cli translations assign <id> <email\|none>` | Give the review to one person / back to every translator of the language |
 | `esm-fto-cli translations register <type> <session> [--drive-file ID] [--tab English] [--thinkific-lesson ID]` | Register one document by hand |
-| `esm-fto-cli translations engine` | Subscription lane, queue, running job, last 7 days |
+| `esm-fto-cli translations engine` | Subscription lane and usage (% spent of each Codex limit, reset dates, when it was read), queue, running job, last 7 days |
 
 Sessions come before the options (`--lang` and `--type` take several values).
 Rules: always `preview` (or `start --dry-run`) and show the user the totals,
