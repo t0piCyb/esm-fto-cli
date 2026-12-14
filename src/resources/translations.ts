@@ -654,15 +654,19 @@ translationsResource
 
 translationsResource
   .command("publish")
-  .description("Publish an APPROVED translation (staff). Subtitles go to Alugha: viewers see them")
+  .description("Publish an APPROVED translation (staff). Subtitles go to Alugha, slides are published to the web: viewers see them")
   .argument("<id>", "Translation id")
   .option("--yes", "Confirm: required, publication is visible to viewers")
   .action(async (id: string, opts: { yes?: boolean }) => {
     try {
-      if (!opts.yes) throw new CliError(2, "Publishing is visible to viewers (subtitles go to Alugha)", `Confirm with: esm-fto-cli translations publish ${id} --yes`);
-      const result = await run<{ published: string; todo?: string; upload?: { job?: { id: string } } | null }>("publish_translation", { id });
+      if (!opts.yes) throw new CliError(2, "Publishing is visible to viewers (subtitles go to Alugha, slides to the web)", `Confirm with: esm-fto-cli translations publish ${id} --yes`);
+      const result = await run<{ published: string; todo?: string; upload?: { job?: { id: string } } | null; web?: { url: string; embedUrl: string } | null }>("publish_translation", { id });
       if (globalFlags.json) return output(result);
       log.success(`Published: ${result.published}`);
+      if (result.web) {
+        log.info(`Public link: ${result.web.url}`);
+        log.info(`To embed in Thinkific: ${result.web.embedUrl}`);
+      }
       if (result.todo) log.warn(result.todo);
       if (result.upload?.job?.id) log.info(pc.dim(`Alugha confirmation: esm-fto-cli jobs wait ${result.upload.job.id}`));
     } catch (err) {
